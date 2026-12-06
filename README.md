@@ -30,6 +30,8 @@ The scanner also finds policies written inside **CloudFormation** (JSON or YAML)
 
 Each result also lists **escalation-pattern notes**: which of 16 recognised IAM privilege-escalation patterns the granted actions line up with, citing the granting statements, worded as "lines up with", never as "exploitable". See [docs/ESCALATION.md](docs/ESCALATION.md).
 
+A small benchmark (45 handwritten policies, expectations frozen in git before the run) reports per-rule precision and recall with intervals, the cases that disagreed, and five gaps the rules do not cover: [docs/BENCHMARK.md](docs/BENCHMARK.md). It is written by the tool's author, so it is a consistency check, not real-world accuracy.
+
 The readers are fuzzed with damaged and hostile files; the three real crashes that found (and their fixes) are in [docs/HARDENING.md](docs/HARDENING.md).
 
 ```
