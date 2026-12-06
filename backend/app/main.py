@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import database
+from . import database, guard
 from .analyzer.engine import analyze_policy
 from .analyzer.parser import PolicyValidationError
 from .analyzer.rules import RULES
@@ -20,6 +20,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger("clouddoctor")
 app = FastAPI(title="CloudDoctor API", version="1.0.0", description="Local-only, deterministic AWS IAM policy analysis.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
+app.middleware("http")(guard.guard)
 SAMPLES = Path(__file__).resolve().parents[2] / "sample_policies"
 
 

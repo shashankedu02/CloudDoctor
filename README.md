@@ -145,7 +145,7 @@ python -m venv .venv
 # On macOS/Linux:
 source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime only: requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 FastAPI Swagger documentation will be available at: `http://127.0.0.1:8000/docs`

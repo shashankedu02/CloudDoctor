@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import re
 from functools import lru_cache
 from typing import Any
@@ -111,9 +112,12 @@ def finding(rule_id: str, title: str, severity: str, index: int, statement: dict
 
 @lru_cache(maxsize=131072)  # many distinct wildcards in a big policy would otherwise recompile the same regexes thousands of times
 def _pattern(action: str) -> re.Pattern[str]:
-    """Compile an IAM action pattern: case-insensitive, `*` = any run of characters, `?` = one character."""
-    escaped = re.escape(action.lower()).replace(r"\*", ".*").replace(r"\?", ".")
-    return re.compile(rf"^{escaped}$")
+    """Compile an IAM action pattern: case-insensitive, `*` = any run of characters, `?` = one character.
+
+    fnmatch.translate makes every `*` atomic, so patterns like `iam:*?*?*?*?Z` cannot backtrack for minutes (they took 17 s for 1.6 KB
+    with a plain `.*` translation). IAM has no `[...]` classes, so `[` is escaped to keep it literal.
+    """
+    return re.compile(fnmatch.translate(action.lower().replace("[", "[[]")))
 
 
 def _covering(actions: list[str], targets: set[str]) -> list[str]:

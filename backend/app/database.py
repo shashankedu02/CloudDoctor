@@ -22,6 +22,14 @@ def connection():
     return conn
 
 
+def max_scans() -> int:
+    """How many scans are kept (newest first); older ones are deleted on save. Set CLOUDDOCTOR_MAX_SCANS to change it."""
+    try:
+        return max(1, int(os.environ.get("CLOUDDOCTOR_MAX_SCANS", "500")))
+    except ValueError:
+        return 500
+
+
 def save_scan(report: dict, scan_id: str, timestamp: str, policy_name: str | None = None) -> dict:
     with connection() as conn:
         conn.execute(
@@ -38,6 +46,7 @@ def save_scan(report: dict, scan_id: str, timestamp: str, policy_name: str | Non
                 policy_name,
             ),
         )
+        conn.execute("DELETE FROM scans WHERE scan_id NOT IN (SELECT scan_id FROM scans ORDER BY timestamp DESC LIMIT ?)", (max_scans(),))
     return get_scan(scan_id)
 
 

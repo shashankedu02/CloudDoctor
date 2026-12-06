@@ -25,9 +25,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements*.txt
       - name: Install dependencies
-        run: pip install -r requirements.txt ruff==0.16.9
+        run: pip install -r requirements-dev.txt ruff==0.16.9
+      - name: Known-vulnerability scan of runtime dependencies
+        run: pip install pip-audit && pip-audit -r requirements.txt
       - name: Lint
         run: |
           ruff check .
