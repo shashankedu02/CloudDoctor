@@ -53,7 +53,7 @@ CloudDoctor was run on [BishopFox/iam-vulnerable](https://github.com/BishopFox/i
 - **First run (the honest figure):** 29 of 37 exploitable policies detected (78%, 95% CI 63-89%); 3 of 5 not-exploitable policies flagged. [docs/PUBLIC_BENCHMARK_FIRST_RUN.md](docs/PUBLIC_BENCHMARK_FIRST_RUN.md)
 - **After I added patterns for the services it missed:** 36 of 37 on the same set. That number is **tuned to the set and is not an accuracy figure**. [docs/PUBLIC_BENCHMARK.md](docs/PUBLIC_BENCHMARK.md)
 - The one remaining miss needs two policies evaluated together, which CloudDoctor does not do.
-- CI checks the SARIF output against the official SARIF 2.1.0 schema and that the benchmark file matches a fresh run.
+- CI checks the SARIF output against the official SARIF 2.1.0 schema and that the benchmark file matches a fresh run. A demo workflow uploads the sample policies' SARIF to code scanning (the upload ran green; I could not read the alerts list without a login, so look in the Security tab).
 
 ## Key Features
 

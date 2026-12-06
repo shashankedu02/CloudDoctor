@@ -17,7 +17,7 @@ analysed are reported as `NOT ANALYSED` and do not change the exit code, unless 
 
 **Formats:** `text` (file:line per finding), `json`, and `sarif` (2.1.0).
 
-**SARIF check, and its limit:** `backend/tests/test_sarif_shape.py` checks the properties of the SARIF 2.1.0 specification that GitHub code scanning relies on (version, schema URL, driver and rules, `ruleIndex` pointing at the matching rule, valid levels, `security-severity` between 0 and 10, a location with `startLine` of at least 1, a 64-hex fingerprint). It is a hand-written subset, not validation against the official JSON schema, which was not available offline; an upload to GitHub code scanning has not been tried from here.
+**SARIF check, and its limit:** `backend/tests/test_sarif_shape.py` checks the properties of the SARIF 2.1.0 specification that GitHub code scanning relies on (version, schema URL, driver and rules, `ruleIndex` pointing at the matching rule, valid levels, `security-severity` between 0 and 10, a location with `startLine` of at least 1, a 64-hex fingerprint). That test is a hand-written subset. Separately, CI validates the output against the official SARIF 2.1.0 JSON schema (`benchmark/validate_sarif.py`; offline it exits 2 and says nothing was validated), and `.github/workflows/code-scanning.yml` uploads the SARIF from the sample policies to GitHub code scanning; the upload step ran green. I could not read the resulting alerts list (the API needs a login), so open the repository's Security tab to see them.
 
 **Full-wildcard statements:** a statement with `Action: "*"` also fires IAM-002 to IAM-008. Those findings are kept (counts and scores are unchanged) but carry `covered_by: "IAM-001"` in JSON and `coveredBy` in SARIF, and the text report prints them as one line.
 
