@@ -21,6 +21,7 @@ from .analyzer.engine import analyze_policy
 from .analyzer.locate import statement_lines
 from .analyzer.parser import PolicyValidationError
 from .sarif import build_sarif
+from .suggest import suggest
 
 __version__ = "0.3.0"
 ORDER = {"Informational": 0, "Low": 1, "Medium": 2, "High": 3, "Critical": 4}
@@ -97,6 +98,15 @@ def _text_report(files: list[dict[str, Any]], out: TextIO) -> None:
                 tag = " (heuristic)" if f["heuristic"] else ""
                 out.write(f"  {scan['path']}:{line}: {f['severity'].upper()} {f['rule_id']} {f['title']}{tag}\n")
                 out.write(f"      matched: {', '.join(f['matched_actions'])}\n      fix: {f['recommendation']}\n")
+            for sug in scan.get("suggestions", []):
+                at = lines[sug["statement_index"]] if sug["statement_index"] < len(lines) else scan["line"]
+                if sug["kind"] == "advice":
+                    out.write(f"  suggestion (statement at line {at}, {', '.join(sug['addresses'])}): {sug['summary']}\n")
+                    continue
+                clears = ", ".join(sug["clears"]) or "nothing"
+                out.write(f"  suggestion (statement at line {at}): {sug['summary']}\n      re-scan clears: {clears}; still reported: {', '.join(sug['still_reported']) or 'none'}\n")
+                out.write("".join(f"      | {line}\n" for line in sug["diff"].splitlines()))
+                out.write(f"      {sug['caution']}\n")
         for note in entry["not_analysed"]:
             out.write(f"{note['path']}:{note['line']}: NOT ANALYSED [{note['origin']}] {note['reason']}\n")
     skipped = sum(1 for e in files if e["skipped"])
@@ -114,6 +124,7 @@ def run(argv: list[str], stdout: TextIO = sys.stdout, stdin: TextIO = sys.stdin)
     scan.add_argument("--format", choices=["text", "json", "sarif"], default="text")
     scan.add_argument("--fail-on", choices=sorted(FAIL_ON, key=FAIL_ON.get), default="high", help="lowest severity that gives exit code 1 (default: high)")
     scan.add_argument("--output", "-o", help="write the report to this file instead of standard output")
+    scan.add_argument("--suggest", action="store_true", help="also print deterministic least-privilege suggestions as diffs (never applied to your files)")
     scan.add_argument("--strict", action="store_true", help="exit 2 if any policy could not be analysed (default: report it and carry on)")
     args = parser.parse_args(argv)
 
@@ -122,6 +133,11 @@ def run(argv: list[str], stdout: TextIO = sys.stdout, stdin: TextIO = sys.stdin)
         stdout.write("No policy, CloudFormation or Terraform files found.\n")
         return 2
     files = [_scan_file(path, from_folder, stdin) for path, from_folder in collected]
+    if args.suggest:
+        for f in files:
+            for scan_ in f["scans"]:
+                r = scan_["result"]
+                scan_["suggestions"] = suggest(r["parsed_policy"]["Statement"], r["findings"])
     scans = [scan for f in files for scan in f["scans"]]
     not_analysed = [n for f in files for n in f["not_analysed"]]
     errors = [(f["path"], f["error"]) for f in files if f["error"]]
@@ -134,7 +150,16 @@ def run(argv: list[str], stdout: TextIO = sys.stdout, stdin: TextIO = sys.stdin)
         elif args.format == "json":
             json.dump(
                 {
-                    "scans": [{"path": s["path"], "origin": s["origin"], "unresolved_values": s["unresolved"], **{k: v for k, v in s["result"].items() if k != "parsed_policy"}} for s in scans],
+                    "scans": [
+                        {
+                            "path": s["path"],
+                            "origin": s["origin"],
+                            "unresolved_values": s["unresolved"],
+                            **({"suggestions": s["suggestions"]} if "suggestions" in s else {}),
+                            **{k: v for k, v in s["result"].items() if k != "parsed_policy"},
+                        }
+                        for s in scans
+                    ],
                     "not_analysed": not_analysed,
                     "errors": [{"path": p, "error": e} for p, e in errors],
                 },

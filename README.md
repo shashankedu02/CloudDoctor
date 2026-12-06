@@ -26,6 +26,8 @@ Scan policy files offline, fail a build on risky policies, or export SARIF for G
 
 The scanner also finds policies written inside **CloudFormation** (JSON or YAML) and **Terraform** files (`jsonencode`, heredoc JSON, `aws_iam_policy_document`) and reports each finding against the line in your file. Values it cannot know from the file alone (a `!Ref`, a Terraform reference) show as `<...>` placeholders, and anything it cannot analyse is listed as `NOT ANALYSED` with the reason, never skipped silently. Nothing is executed or resolved. What it covers and misses: [docs/IAC.md](docs/IAC.md).
 
+`--suggest` prints deterministic least-privilege diffs for risky statements (scoping sensitive IAM actions to ARN placeholders, replacing a public principal, adding condition templates). Each is re-scanned and states which findings it clears; `*` actions get advice only, never an invented action list. See [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
+
 ```
 cd backend && python -m app.cli scan ../sample_policies --fail-on high
 ```

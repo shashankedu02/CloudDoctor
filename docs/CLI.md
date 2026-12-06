@@ -13,6 +13,8 @@ Needs only the Python standard library plus PyYAML (for CloudFormation templates
 read or is not a valid policy. Use `--fail-on never` to report without failing. Policies in infrastructure files that cannot be
 analysed are reported as `NOT ANALYSED` and do not change the exit code, unless you add `--strict` (then exit `2`).
 
+`--suggest` adds least-privilege diffs (see [SUGGESTIONS.md](SUGGESTIONS.md)); files are never changed.
+
 **Formats:** `text` (file:line per finding), `json`, and `sarif` (2.1.0).
 
 ## SARIF mapping
