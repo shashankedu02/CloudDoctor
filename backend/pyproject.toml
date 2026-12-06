@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clouddoctor"
+version = "0.3.0"  # keep equal to __version__ in app/cli.py (a test checks this)
+description = "Offline AWS IAM policy analyser: explainable findings, IaC scanning, SARIF output."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.34", "pydantic>=2.10"]
+
+[project.scripts]
+clouddoctor = "app.cli:main"
+
+[tool.setuptools]
+packages = ["app", "app.analyzer"]
