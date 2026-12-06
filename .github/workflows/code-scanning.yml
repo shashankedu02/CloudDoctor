@@ -26,7 +26,7 @@ jobs:
       - name: Scan the sample policies
         working-directory: backend
         run: python -m app.cli scan ../sample_policies --format sarif -o clouddoctor.sarif --fail-on never
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: backend/clouddoctor.sarif
           category: clouddoctor-demo
