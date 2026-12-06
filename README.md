@@ -20,6 +20,14 @@ AWS Identity and Access Management (IAM) policies are deceptively compact. A wil
 
 ---
 
+## Command line and code scanning
+
+Scan policy files offline, fail a build on risky policies, or export SARIF for GitHub code scanning. See [docs/CLI.md](docs/CLI.md).
+
+```
+cd backend && python -m app.cli scan ../sample_policies --fail-on high
+```
+
 ## Key Features
 
 - **Strict IAM Document Parser:** Handles IAM policy structure, single strings vs. arrays for `Action` and `Resource`, `NotAction`, `NotResource`, `Condition` blocks, and `Effect` (`Allow` vs. `Deny`).

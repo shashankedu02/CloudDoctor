@@ -1,0 +1,44 @@
+# Command line and GitHub code scanning
+
+```
+cd backend
+python -m app.cli scan policy.json                    # readable report
+python -m app.cli scan policies/ --format sarif -o clouddoctor.sarif
+cat policy.json | python -m app.cli scan -            # standard input
+```
+
+Needs only the Python standard library for scanning; nothing is sent anywhere and policies are never executed.
+
+**Exit codes:** `0` nothing at or above `--fail-on` (default `high`), `1` at least one such finding, `2` a file could not be
+read or is not a valid policy. Use `--fail-on never` to report without failing.
+
+**Formats:** `text` (file:line per finding), `json`, and `sarif` (2.1.0).
+
+## SARIF mapping
+
+| CloudDoctor severity | SARIF `level` | `security-severity` |
+|---|---|---|
+| Critical | error | 9.0 |
+| High | error | 7.5 |
+| Medium | warning | 5.0 |
+| Low, Informational | note | 3.0, 0.0 |
+
+`security-severity` is CloudDoctor's own ordering so GitHub can sort alerts. It is **not** a CVSS score. Each result points at
+the line where the offending statement starts, and carries a stable fingerprint (file, rule, Sid or index, matched actions)
+so alerts are not re-opened when other lines move.
+
+## Use in GitHub Actions
+
+```yaml
+- run: python -m app.cli scan policies/ --format sarif -o clouddoctor.sarif --fail-on never
+  working-directory: backend
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: backend/clouddoctor.sarif }
+```
+
+## What is tested, and what is not
+
+Tested: exit codes, folder and stdin input, line numbers (including braces inside strings), SARIF structure, rule indexes and
+fingerprint stability. **Not tested:** upload to a real GitHub code-scanning dashboard, and validation against the official
+SARIF JSON schema (the schema could not be fetched in the build environment). Findings keep the existing caveat: heuristic
+checks, not a full IAM evaluation.
