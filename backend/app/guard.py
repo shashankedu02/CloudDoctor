@@ -1,9 +1,9 @@
 """Two cheap protections for a tool that is meant to be local: a Host check and a request-size cap.
 
-  * Host check: only the names in CLOUDDOCTOR_ALLOWED_HOSTS (default localhost, 127.0.0.1, [::1]) are served. A web page that
-    uses DNS rebinding to reach 127.0.0.1 still sends its own host name, so it gets 400 instead of your saved scans.
-  * Size cap: writes need a Content-Length of at most MAX_BODY_BYTES. Chunked uploads (no length) are refused with 411, because
-    the size could not be known before the whole body was read into memory.
+* Host check: only the names in CLOUDDOCTOR_ALLOWED_HOSTS (default localhost, 127.0.0.1, [::1]) are served. A web page that
+  uses DNS rebinding to reach 127.0.0.1 still sends its own host name, so it gets 400 instead of your saved scans.
+* Size cap: writes need a Content-Length of at most MAX_BODY_BYTES. Chunked uploads (no length) are refused with 411, because
+  the size could not be known before the whole body was read into memory.
 """
 
 from __future__ import annotations
