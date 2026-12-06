@@ -108,7 +108,7 @@ def report(d: dict) -> str:
             "**Reading these mismatches (written after the run; the expectations were not edited).** All three are statements whose Action is a full wildcard "
             "(`*` or `*:*`). The tool also fires IAM-002 to IAM-007 on them, because `*` matches every sensitive action and the resource is `*`. That is "
             "technically consistent with how IAM treats `*`, but it is redundant: one admin statement produces 7 findings where the author expected 1. "
-            "It lowers the measured precision of IAM-002 to IAM-006 and is a candidate change (report the wildcard once), not yet made."
+            "It lowers the measured precision of IAM-002 to IAM-006. Reporting the wildcard once was tried and reverted: existing tests deliberately require that `*` is detected as granting `iam:PassRole` and the other sensitive actions (a wildcard-matching bug fix), so the redundancy is kept as a known presentation cost."
         ),
         "",
         "## Known gaps (a reviewer would flag these; no rule covers them)",
