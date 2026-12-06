@@ -1,0 +1,844 @@
+{
+ "protocol": "Expected rule sets were written from each rule's title and definition (docs/BENCHMARK.md) BEFORE the tool was run on this set, and are not edited after seeing results. Cases are handwritten by the project author. No real accounts, no copied policies.",
+ "cases": [
+  {
+   "id": "admin-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-001"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "s3-prefix-wildcard",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+       "arn:aws:s3:::example-bucket",
+       "arn:aws:s3:::example-bucket/*"
+      ]
+     }
+    ]
+   },
+   "expected": [
+    "IAM-008"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "s3-get-specific",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "passrole-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-003",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "passrole-named-role",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/app"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "passrole-named-role-passedtoservice",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/app",
+      "Condition": {
+       "StringEquals": {
+        "iam:PassedToService": "lambda.amazonaws.com"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "passrole-star-org-condition",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "*",
+      "Condition": {
+       "StringEquals": {
+        "aws:PrincipalOrgID": "o-abc123"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-003"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "policy-version-pair",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:CreatePolicyVersion",
+       "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": "arn:aws:iam::123456789012:policy/team"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-004",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "create-policy-version-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:CreatePolicyVersion",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "attach-role-policy-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-005",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "put-role-policy-named",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PutRolePolicy",
+      "Resource": "arn:aws:iam::123456789012:role/app"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "create-access-key-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:CreateAccessKey",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-006",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "create-access-key-named-region",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:CreateAccessKey",
+      "Resource": "arn:aws:iam::123456789012:user/ci",
+      "Condition": {
+       "StringEquals": {
+        "aws:RequestedRegion": "ap-south-1"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "notaction-allow",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "NotAction": "s3:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-009"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "notresource-allow",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "NotResource": "arn:aws:s3:::example-bucket/private/*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-009"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "deny-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "bucket-policy-public-read",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*",
+      "Principal": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-011"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "public-with-vpce",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*",
+      "Principal": "*",
+      "Condition": {
+       "StringEquals": {
+        "aws:SourceVpce": "vpce-0abc"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "trust-any-aws",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "*",
+      "Principal": {
+       "AWS": "*"
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-012"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "trust-own-account",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "*",
+      "Principal": {
+       "AWS": "arn:aws:iam::123456789012:root"
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "trust-service",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "*",
+      "Principal": {
+       "Service": "ec2.amazonaws.com"
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "public-admin",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*",
+      "Principal": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-001",
+    "IAM-011",
+    "IAM-012"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "iam-star-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-003",
+    "IAM-004",
+    "IAM-005",
+    "IAM-006",
+    "IAM-007",
+    "IAM-008"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "iam-read-only",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:Get*",
+       "iam:List*"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "ec2-describe",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "ec2:Describe*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "unsupported-key",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "*",
+      "Foo": "bar"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-010"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "not-principal",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*",
+      "NotPrincipal": {
+       "AWS": "arn:aws:iam::123456789012:root"
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-010"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "pass-wildcard",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:Pass*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-003",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "passrole-uppercase-named",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "IAM:PASSROLE",
+      "Resource": "arn:aws:iam::123456789012:role/app"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "s3-get-wildcard-not-prefix",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:Get*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "lambda-prefix",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "lambda:*",
+      "Resource": "arn:aws:lambda:ap-south-1:123456789012:function:f"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-008"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "star-colon-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "*:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-001"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "dynamodb-prefix-condition",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "dynamodb:*",
+      "Resource": "arn:aws:dynamodb:ap-south-1:123456789012:table/t",
+      "Condition": {
+       "StringEquals": {
+        "aws:RequestedRegion": "ap-south-1"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-008"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "two-statements-one-bad",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+     },
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-003",
+    "IAM-007"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "put-role-policy-star-sourceip",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PutRolePolicy",
+      "Resource": "*",
+      "Condition": {
+       "IpAddress": {
+        "aws:SourceIp": "10.0.0.0/8"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [
+    "IAM-002",
+    "IAM-005"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "trust-web-identity-open",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Resource": "*",
+      "Principal": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-012"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "sns-publish-scoped",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:ap-south-1:123456789012:t",
+      "Principal": "*",
+      "Condition": {
+       "ArnLike": {
+        "aws:SourceArn": "arn:aws:s3:::example-bucket"
+       }
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "sqs-public-send",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:ap-south-1:123456789012:q",
+      "Principal": "*"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-011"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "s3-put-named-principal",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::example-bucket/*",
+      "Principal": {
+       "AWS": "arn:aws:iam::123456789012:root"
+      }
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "rule"
+  },
+  {
+   "id": "kms-prefix",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "kms:*",
+      "Resource": "arn:aws:kms:ap-south-1:123456789012:key/abc"
+     }
+    ]
+   },
+   "expected": [
+    "IAM-008"
+   ],
+   "kind": "rule"
+  },
+  {
+   "id": "gap-attach-user-policy-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:AttachUserPolicy",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "gap",
+   "reviewer_would_flag": true,
+   "why": "iam:AttachUserPolicy on * lets the caller attach AdministratorAccess to a user; no rule covers it"
+  },
+  {
+   "id": "gap-update-assume-role-policy-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:UpdateAssumeRolePolicy",
+       "sts:AssumeRole"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "gap",
+   "reviewer_would_flag": true,
+   "why": "rewriting a trust policy then assuming the role; no rule covers it"
+  },
+  {
+   "id": "gap-add-user-to-group-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:AddUserToGroup",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "gap",
+   "reviewer_would_flag": true,
+   "why": "joining a privileged group; no rule covers it"
+  },
+  {
+   "id": "gap-create-login-profile-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:CreateLoginProfile",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "gap",
+   "reviewer_would_flag": true,
+   "why": "setting a console password for another user; no rule covers it"
+  },
+  {
+   "id": "gap-put-user-policy-star",
+   "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PutUserPolicy",
+      "Resource": "*"
+     }
+    ]
+   },
+   "expected": [],
+   "kind": "gap",
+   "reviewer_would_flag": true,
+   "why": "inline policy on a user; no rule covers it"
+  }
+ ]
+}
