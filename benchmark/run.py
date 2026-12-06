@@ -64,8 +64,10 @@ def report(d: dict) -> str:
         "## Protocol",
         "",
         f"- {d['protocol']}",
-        "- The expected set for each case comes from what each rule's title and definition says it should flag. It is **my reading of the rules, "
-        "not an independent expert label and not AWS ground truth**. The frozen expectations are in git before the results (commit history shows the order).",
+        (
+            "- The expected set for each case comes from what each rule's title and definition says it should flag. It is **my reading of the rules, "
+            "not an independent expert label and not AWS ground truth**. The frozen expectations are in git before the results (commit history shows the order)."
+        ),
         f"- {len(rule_rows)} rule cases and {len(gap_rows)} known-gap cases (`benchmark/cases.json`). The set is **small and written by the author of the tool**, "
         "so agreement here is a consistency check, not a measure of real-world accuracy.",
         "",
@@ -100,15 +102,19 @@ def report(d: dict) -> str:
         lines.append("None.")
     lines += [
         "",
-        "**Reading these mismatches (written after the run; the expectations were not edited).** All three are statements whose Action is a full wildcard "
-        "(`*` or `*:*`). The tool also fires IAM-002 to IAM-007 on them, because `*` matches every sensitive action and the resource is `*`. That is "
-        "technically consistent with how IAM treats `*`, but it is redundant: one admin statement produces 7 findings where the author expected 1. "
-        "It lowers the measured precision of IAM-002 to IAM-006 and is a candidate change (report the wildcard once), not yet made.",
+        (
+            "**Reading these mismatches (written after the run; the expectations were not edited).** All three are statements whose Action is a full wildcard "
+            "(`*` or `*:*`). The tool also fires IAM-002 to IAM-007 on them, because `*` matches every sensitive action and the resource is `*`. That is "
+            "technically consistent with how IAM treats `*`, but it is redundant: one admin statement produces 7 findings where the author expected 1. "
+            "It lowers the measured precision of IAM-002 to IAM-006 and is a candidate change (report the wildcard once), not yet made."
+        ),
         "",
         "## Known gaps (a reviewer would flag these; no rule covers them)",
         "",
-        "Each of these is expected to produce **no rule finding**. They are listed to be honest about what the rules miss. The escalation-pattern "
-        "notes (docs/ESCALATION.md) do recognise them.",
+        (
+            "Each of these is expected to produce **no rule finding**. They are listed to be honest about what the rules miss. The escalation-pattern "
+            "notes (docs/ESCALATION.md) do recognise them."
+        ),
         "",
         "| case | rule findings | escalation-pattern notes | why a reviewer would flag it |",
         "|---|---|---|---|",
