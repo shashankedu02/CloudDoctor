@@ -184,16 +184,20 @@ def extract_cloudformation(text: str) -> Extraction | None:
     if len(text.encode("utf-8", "ignore")) > MAX_BYTES:
         raise IacError(f"file is larger than {MAX_BYTES // 1000} KB")
     # JSON is read by the YAML parser too, which gives line numbers; a raw tab is only legal as JSON whitespace.
-    loader = _CfnLoader(text.replace("\t", " "))
+    loader = None
     try:
+        loader = _CfnLoader(text.replace("\t", " "))  # the reader rejects control characters here, so keep this inside the try
         root = loader.get_single_node()
         if root is None:
             return None
         data = loader.construct_document(root)
     except yaml.YAMLError as exc:
         raise IacError(f"cannot parse as YAML or JSON: {exc.__class__.__name__}") from exc
+    except RecursionError as exc:  # the YAML composer recurses on nesting, before MAX_DEPTH can be checked
+        raise IacError("document is nested too deeply to read") from exc
     finally:
-        loader.dispose()
+        if loader is not None:
+            loader.dispose()
     if not isinstance(data, dict) or not isinstance(data.get("Resources"), dict):
         return None
     resources = data["Resources"]

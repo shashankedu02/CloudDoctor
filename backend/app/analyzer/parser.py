@@ -45,7 +45,7 @@ def parse_policy(policy: dict[str, Any] | str) -> dict[str, Any]:
         if not isinstance(statement, dict):
             raise PolicyValidationError(f"Statement {index} must be an object.")
         effect = statement.get("Effect")
-        if effect not in {"Allow", "Deny"}:
+        if not isinstance(effect, str) or effect not in {"Allow", "Deny"}:  # a list or object here must be a validation error, not a TypeError
             raise PolicyValidationError(f"Statement {index}: Effect must be Allow or Deny.")
         if "Action" not in statement and "NotAction" not in statement:
             raise PolicyValidationError(f"Statement {index}: requires Action or NotAction.")
