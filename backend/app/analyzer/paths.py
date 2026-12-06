@@ -72,6 +72,18 @@ PATTERNS: list[tuple[str, str, tuple[str, ...], str]] = [
      "An interactive session can be opened on managed instances, with the permissions of each instance's role."),
     ("ec2-instance-connect", "Push an SSH key to existing instances", ("ec2-instance-connect:SendSSHPublicKey",),
      "A temporary SSH key can be pushed to an instance, giving a shell with the permissions of its role."),
+    ("passrole-codestar", "Create a CodeStar project with a privileged role", ("iam:PassRole", "codestar:CreateProject"),
+     "A role can be passed to a new CodeStar project, whose resources are created with that role's permissions."),
+    ("codestar-create-from-template", "Create a project from a template", ("codestar:CreateProjectFromTemplate",),
+     "A project can be created from a template, which provisions resources and can create an administrative role (Pacu documents this method)."),
+    ("codestar-associate-team-member", "Join a new project as its owner", ("codestar:CreateProject", "codestar:AssociateTeamMember"),
+     "A project can be created and the caller added to it as an owner, which grants project-level permissions."),
+    ("passrole-lambda-cross-account", "Let another account invoke a new function with a privileged role", ("iam:PassRole", "lambda:CreateFunction", "lambda:AddPermission"),
+     "A function can be created with a passed role and then opened to invocation from another account, so code outside this account runs with that role."),
+    ("passrole-lambda-dynamodb-trigger", "Run a new function when a DynamoDB stream changes", ("iam:PassRole", "lambda:CreateFunction", "lambda:CreateEventSourceMapping"),
+     "A function with a passed role can be wired to a DynamoDB stream so it runs without being invoked directly."),
+    ("passrole-lambda-new-dynamodb-trigger", "Create a table, then trigger a new function from it", ("iam:PassRole", "lambda:CreateFunction", "lambda:CreateEventSourceMapping", "dynamodb:CreateTable", "dynamodb:PutItem"),
+     "A new table can be created and written to, which triggers a new function that runs with a passed role."),
 ]  # fmt: skip
 
 CAVEAT = (

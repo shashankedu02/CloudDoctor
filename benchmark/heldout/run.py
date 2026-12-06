@@ -47,6 +47,16 @@ MAPPING = {
     "UpdateLoginProfile": "update-login-profile",
     "UpdateRolePolicyToAssumeIt": "update-assume-role-policy",
 }
+# After the first run, patterns were added for the six unmapped methods. Used only for the tuned (not held-out) report.
+MAPPING_TUNED = {
+    **MAPPING,
+    "CodeStarCreateProjectFromTemplate": "codestar-create-from-template",
+    "CodeStarCreateProjectThenAssociateTeamMember": "codestar-associate-team-member",
+    "PassExistingRoleToNewCodeStarProject": "passrole-codestar",
+    "PassExistingRoleToNewLambdaThenInvokeCrossAccount": "passrole-lambda-cross-account",
+    "PassExistingRoleToNewLambdaThenTriggerWithExistingDynamo": "passrole-lambda-dynamodb-trigger",
+    "PassExistingRoleToNewLambdaThenTriggerWithNewDynamo": "passrole-lambda-new-dynamodb-trigger",
+}
 SEVERE = {"Medium", "High", "Critical"}
 
 
@@ -100,13 +110,13 @@ def evaluate(policies: Path) -> dict:
     return {"oracle": oracle, "rows": rows, "skipped": skipped}
 
 
-def summarise(data: dict) -> dict:
+def summarise(data: dict, mapping: dict = MAPPING) -> dict:
     rows = [r for r in data["rows"] if not r["undecidable"]]
     positive = [r for r in rows if r["oracle"]]
     negative = [r for r in rows if not r["oracle"]]
     pairs = [(r["name"], m) for r in positive for m in r["oracle"]]
-    pair_hit = [(n, m) for n, m in pairs if MAPPING[m] and MAPPING[m] in next(r["notes"] for r in rows if r["name"] == n)]
-    unmapped = sorted({m for _, m in pairs if MAPPING[m] is None})
+    pair_hit = [(n, m) for n, m in pairs if mapping[m] and mapping[m] in next(r["notes"] for r in rows if r["name"] == n)]
+    unmapped = sorted({m for _, m in pairs if mapping[m] is None})
     return {
         "policies": len(data["rows"]),
         "skipped_invalid": data["skipped"],
@@ -127,6 +137,6 @@ def summarise(data: dict) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--policies", required=True)
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--tuned", action="store_true", help="use the mapping that includes patterns added after the first run")
     args = parser.parse_args()
-    print(json.dumps(summarise(evaluate(Path(args.policies))), indent=2))
+    print(json.dumps(summarise(evaluate(Path(args.policies)), MAPPING_TUNED if args.tuned else MAPPING), indent=2))

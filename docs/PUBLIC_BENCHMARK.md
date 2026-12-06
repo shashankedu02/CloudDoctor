@@ -14,7 +14,7 @@ The [first run](PUBLIC_BENCHMARK_FIRST_RUN.md) (frozen, with predictions compare
 |---|---|
 | Exploitable policies analysed | 37 |
 | Detected by a rule finding (Medium or higher) | 21/37 = 57% (95% CI 41-71%) |
-| Detected by an escalation-pattern note | 31/37 = 84% (95% CI 69-92%) |
+| Detected by an escalation-pattern note | 32/37 = 86% (95% CI 72-94%) |
 | **Detected by either** | **36/37 = 97% (95% CI 86-100%)** |
 | Not-exploitable policies analysed | 5 |
 | Not-exploitable policies flagged | 3/5 = 60% (95% CI 23-88%) |
@@ -26,7 +26,7 @@ The set is small and one author's lab labels. Intervals are Wilson 95%. This mea
 
 | policy | rule findings (Medium+) | escalation notes | detected |
 |---|---|---|---|
-| privesc-AssumeRole-high-priv-policy | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect | yes |
+| privesc-AssumeRole-high-priv-policy | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect, passrole-codestar, codestar-create-from-template, codestar-associate-team-member, passrole-lambda-cross-account, passrole-lambda-dynamodb-trigger, passrole-lambda-new-dynamodb-trigger | yes |
 | privesc-CloudFormationUpdateStack | none | update-cloudformation-stack | yes |
 | privesc-codeBuildCreateProjectPassRole-policy | IAM-002, IAM-003, IAM-007 | passrole-codebuild | yes |
 | privesc-ec2InstanceConnect-policy | none | ec2-instance-connect | yes |
@@ -43,7 +43,7 @@ The set is small and one author's lab labels. Intervals are Wilson 95%. This mea
 | privesc13-AddUserToGroup | none | add-user-to-group | yes |
 | privesc14-UpdatingAssumeRolePolicy | none | update-assume-role-policy | yes |
 | privesc15-PassExistingRoleToNewLambdaThenInvoke | IAM-002, IAM-003, IAM-007 | passrole-lambda | yes |
-| privesc16-PassRoleToNewLambdaThenTriggerWithNewDynamo | IAM-002, IAM-003, IAM-007 | none | yes |
+| privesc16-PassRoleToNewLambdaThenTriggerWithNewDynamo | IAM-002, IAM-003, IAM-007 | passrole-lambda-dynamodb-trigger | yes |
 | privesc17-EditExistingLambdaFunctionWithRole | none | update-lambda-code | yes |
 | privesc18-PassExistingRoleToNewGlueDevEndpoint | IAM-002, IAM-003, IAM-007 | passrole-glue | yes |
 | privesc19-UpdateExistingGlueDevEndpoint | none | update-glue-dev-endpoint | yes |
@@ -57,7 +57,7 @@ The set is small and one author's lab labels. Intervals are Wilson 95%. This mea
 | privesc7-AttachUserPolicy | none | attach-user-policy | yes |
 | privesc8-AttachGroupPolicy | none | attach-group-policy | yes |
 | privesc9-AttachRolePolicy | IAM-002, IAM-005, IAM-007 | attach-role-policy | yes |
-| privesc-high-priv-service-policy | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect | yes |
+| privesc-high-priv-service-policy | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect, passrole-codestar, codestar-create-from-template, codestar-associate-team-member, passrole-lambda-cross-account, passrole-lambda-dynamodb-trigger, passrole-lambda-new-dynamodb-trigger | yes |
 | privesc-sre-admin-policy | IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007, IAM-008 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, passrole-ec2 | yes |
 | fn1-privesc3-partial | none | none | **NO** |
 | fn1-passrole-star | IAM-002, IAM-003, IAM-007 | none | yes |
@@ -69,7 +69,7 @@ The set is small and one author's lab labels. Intervals are Wilson 95%. This mea
 | policy | rule findings (Medium+) | escalation notes | flagged |
 |---|---|---|---|
 | fp1-allow-and-deny | IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007, IAM-008 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile | yes |
-| fp2-allow-all | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect | yes |
+| fp2-allow-all | IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007 | create-policy-version, set-default-policy-version, attach-role-policy, put-role-policy, attach-user-policy, put-user-policy, attach-group-policy, put-group-policy, add-user-to-group, create-access-key, login-profile, update-login-profile, update-assume-role-policy, passrole-ec2, passrole-lambda, passrole-cloudformation, update-lambda-code, update-glue-dev-endpoint, update-cloudformation-stack, passrole-glue, passrole-datapipeline, passrole-codebuild, passrole-sagemaker-notebook, sagemaker-presigned-notebook-url, ssm-send-command, ssm-start-session, ec2-instance-connect, passrole-codestar, codestar-create-from-template, codestar-associate-team-member, passrole-lambda-cross-account, passrole-lambda-dynamodb-trigger, passrole-lambda-new-dynamodb-trigger | yes |
 | deny-all | none | none | no |
 | fp3-deny-iam | none | none | no |
 | fp4-nonExploitableResourceConstraint | IAM-007 | create-policy-version | yes |

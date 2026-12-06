@@ -77,6 +77,19 @@ def _restrictive_condition(statement: dict[str, Any]) -> bool:
     return any(key.lower() in RESTRICTIVE_CONDITION_KEYS for values in condition.values() if isinstance(values, dict) for key in values)
 
 
+NARROWING_OPERATORS = {"stringequals", "stringlike", "stringequalsignorecase"}
+
+
+def _passed_to_service(statement: dict[str, Any]) -> bool:
+    """True if a Condition limits which services may receive the role (iam:PassedToService with a positive string match).
+    It narrows the receiving service, not which roles can be passed, so it lowers the severity by one step instead of removing the finding."""
+    for operator, keys in (statement.get("Condition") or {}).items():
+        base = operator.split(":")[-1].lower().removesuffix("ifexists")
+        if base in NARROWING_OPERATORS and isinstance(keys, dict) and any(k.lower() == "iam:passedtoservice" for k in keys):
+            return True
+    return False
+
+
 def finding(rule_id: str, title: str, severity: str, index: int, statement: dict[str, Any], matched: list[str], description: str, remediation: str, heuristic: bool = False) -> dict[str, Any]:
     return {
         "rule_id": rule_id,
@@ -153,7 +166,7 @@ def evaluate(statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
         sensitive = _covering(actions, SENSITIVE)
         passrole = _covering(actions, {"iam:passrole"})
         if sensitive and broad:
-            severity = "Critical" if passrole else "High"
+            severity = "Critical" if passrole and not _passed_to_service(statement) else "High"
             findings.append(
                 finding(
                     "IAM-002",
@@ -172,11 +185,12 @@ def evaluate(statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 finding(
                     "IAM-003",
                     "Broad iam:PassRole permission",
-                    "Critical",
+                    "High" if _passed_to_service(statement) else "Critical",
                     index,
                     statement,
                     passrole,
-                    "Broad role passing can enable privilege escalation when a caller can pass a more privileged role to a service.",
+                    "Broad role passing can enable privilege escalation when a caller can pass a more privileged role to a service."
+                    + (" An iam:PassedToService condition limits which services can receive the role, but not which roles can be passed." if _passed_to_service(statement) else ""),
                     "Allow PassRole only for named roles and use iam:PassedToService conditions.",
                 )
             )

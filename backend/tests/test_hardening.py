@@ -199,3 +199,26 @@ def test_control_character_in_a_yaml_template_is_a_documented_error():
 def test_deeply_nested_yaml_is_a_documented_error(text):
     with pytest.raises(iac.IacError):
         iac.extract("t.yaml", text)
+
+
+def _passrole(condition=None):
+    statement = {"Effect": "Allow", "Action": "iam:PassRole", "Resource": "*"}
+    if condition:
+        statement["Condition"] = condition
+    return analyze_policy({"Version": "2012-10-17", "Statement": [statement]})["findings"]
+
+
+def test_passed_to_service_condition_lowers_severity_one_step_but_keeps_the_finding():
+    plain = {f["rule_id"]: f["severity"] for f in _passrole()}
+    limited = {f["rule_id"]: f["severity"] for f in _passrole({"StringEquals": {"iam:PassedToService": "lambda.amazonaws.com"}})}
+    assert plain["IAM-003"] == "Critical" and limited["IAM-003"] == "High"
+    assert plain["IAM-002"] == "Critical" and limited["IAM-002"] == "High"
+
+
+def test_negated_or_unrelated_conditions_do_not_lower_severity():
+    for condition in (
+        {"StringNotEquals": {"iam:PassedToService": "lambda.amazonaws.com"}},
+        {"StringEquals": {"aws:RequestedRegion": "us-east-1"}},
+        {"Null": {"iam:PassedToService": "false"}},
+    ):
+        assert {f["rule_id"]: f["severity"] for f in _passrole(condition)}["IAM-003"] == "Critical"

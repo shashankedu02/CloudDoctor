@@ -159,6 +159,8 @@ def test_cli_text_collapses_full_wildcard_and_lists_specific_patterns(tmp_path):
 NEW_IDS = [
     "update-lambda-code", "update-glue-dev-endpoint", "update-cloudformation-stack", "passrole-glue", "passrole-datapipeline",
     "passrole-codebuild", "passrole-sagemaker-notebook", "sagemaker-presigned-notebook-url", "ssm-send-command", "ssm-start-session", "ec2-instance-connect",
+    "passrole-codestar", "codestar-create-from-template", "codestar-associate-team-member", "passrole-lambda-cross-account",
+    "passrole-lambda-dynamodb-trigger", "passrole-lambda-new-dynamodb-trigger",
 ]  # fmt: skip
 
 

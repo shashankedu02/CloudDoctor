@@ -28,7 +28,7 @@ The scanner also finds policies written inside **CloudFormation** (JSON or YAML)
 
 `--suggest` prints deterministic least-privilege diffs for risky statements (scoping sensitive IAM actions to ARN placeholders, replacing a public principal, adding condition templates). Each is re-scanned and states which findings it clears; `*` actions get advice only, never an invented action list. See [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
 
-Each result also lists **escalation-pattern notes**: which of 27 recognised privilege-escalation patterns (IAM, plus Lambda, Glue, CloudFormation, Data Pipeline, CodeBuild, SageMaker, SSM and EC2 Instance Connect) the granted actions line up with, citing the granting statements, worded as "lines up with", never as "exploitable". See [docs/ESCALATION.md](docs/ESCALATION.md).
+Each result also lists **escalation-pattern notes**: which of 33 recognised privilege-escalation patterns (IAM, plus Lambda, Glue, CloudFormation, Data Pipeline, CodeBuild, SageMaker, SSM and EC2 Instance Connect) the granted actions line up with, citing the granting statements, worded as "lines up with", never as "exploitable". See [docs/ESCALATION.md](docs/ESCALATION.md).
 
 A small benchmark (45 handwritten policies, expectations frozen in git before the run) reports per-rule precision and recall with intervals, the cases that disagreed, and five gaps the rules do not cover: [docs/BENCHMARK.md](docs/BENCHMARK.md). It is written by the tool's author, so it is a consistency check, not real-world accuracy.
 
