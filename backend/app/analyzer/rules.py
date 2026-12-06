@@ -19,7 +19,43 @@ RULES = [
     ("IAM-008", "Wildcard action prefix", "High"),
     ("IAM-009", "Allow statement uses NotAction or NotResource", "Medium"),
     ("IAM-010", "Unsupported policy construct", "Informational"),
+    ("IAM-011", "Public principal on an allow statement", "High"),
+    ("IAM-012", "Role trust policy open to any principal", "Critical"),
 ]
+
+ASSUME_ACTIONS = {"sts:assumerole", "sts:assumerolewithwebidentity", "sts:assumerolewithsaml"}
+# Conditions that narrow who can use a statement that names Principal "*". Heuristic: presence is enough to suppress
+# IAM-011/IAM-012; CloudDoctor does not check that the condition value is actually restrictive.
+PUBLIC_SCOPING_KEYS = {
+    "aws:sourcearn", "aws:sourceaccount", "aws:sourceowner", "aws:sourceorgid", "aws:sourcevpce", "aws:sourcevpc", "aws:sourceip",
+    "aws:principalarn", "aws:principalaccount", "aws:principalorgid", "aws:principalorgpaths", "aws:userid", "sts:externalid",
+}  # fmt: skip
+
+
+def _principal_is_public(statement: dict[str, Any]) -> bool:
+    """True for `"Principal": "*"` or `{"AWS": "*"}` / `{"AWS": ["*", ...]}`. Other shapes return False."""
+    principal = statement.get("Principal")
+    if principal == "*":
+        return True
+    if isinstance(principal, dict):
+        aws = principal.get("AWS")
+        values = [aws] if isinstance(aws, str) else aws if isinstance(aws, list) else []
+        return "*" in values
+    return False
+
+
+def _principal_understood(statement: dict[str, Any]) -> bool:
+    principal = statement.get("Principal")
+    if principal is None:
+        return True
+    if principal == "*":
+        return True
+    return isinstance(principal, dict) and set(principal) <= {"AWS", "Service", "Federated", "CanonicalUser"}
+
+
+def _public_scoped(statement: dict[str, Any]) -> bool:
+    condition = statement.get("Condition", {})
+    return any(key.lower() in PUBLIC_SCOPING_KEYS for values in condition.values() if isinstance(values, dict) for key in values)
 
 
 def _broad_resources(statement: dict[str, Any]) -> bool:
@@ -209,9 +245,40 @@ def evaluate(statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     True,
                 )
             )
+        if _principal_is_public(statement) and not _public_scoped(statement):
+            assume = [a for a in actions if a.strip().lower() in ASSUME_ACTIONS]
+            other = [a for a in actions if a.strip().lower() not in ASSUME_ACTIONS]
+            wildcard_assume = _covering(other, ASSUME_ACTIONS)  # e.g. "*" or "sts:*" also grants AssumeRole
+            if assume or wildcard_assume:
+                findings.append(
+                    finding(
+                        "IAM-012",
+                        "Role trust policy open to any principal",
+                        "Critical",
+                        index,
+                        statement,
+                        assume + wildcard_assume,
+                        'Any AWS principal can be allowed to assume this role because the trust statement names Principal "*" with no scoping condition.',
+                        "Name the exact account or role ARNs in Principal, or add a condition such as aws:PrincipalOrgID, aws:PrincipalArn or sts:ExternalId.",
+                    )
+                )
+            if other:
+                findings.append(
+                    finding(
+                        "IAM-011",
+                        "Public principal on an allow statement",
+                        "High",
+                        index,
+                        statement,
+                        other,
+                        'The statement allows Principal "*" with no scoping condition, so access is not limited to your own accounts. Whether the resource is actually reachable also depends on other policies and account settings, which CloudDoctor does not evaluate.',
+                        "Name specific principals, or add a scoping condition such as aws:PrincipalOrgID, aws:SourceArn or aws:SourceVpce.",
+                        True,
+                    )
+                )
         unsupported = statement.get("_unsupported_keys", [])
-        if unsupported or "Principal" in statement or "NotPrincipal" in statement:
-            items = unsupported + [key for key in ("Principal", "NotPrincipal") if key in statement]
+        if unsupported or "NotPrincipal" in statement or not _principal_understood(statement):
+            items = unsupported + [key for key in ("Principal", "NotPrincipal") if key in statement and (key == "NotPrincipal" or not _principal_understood(statement))]
             findings.append(
                 finding(
                     "IAM-010",

@@ -82,8 +82,8 @@ def test_restrictive_condition_suppresses_iam_007():
     assert "IAM-007" not in analyze_policy({"Statement": statement})["rules_triggered"]
 
 
-def test_principal_is_reported_as_unsupported():
-    statement = {"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::b/*"}
+def test_notprincipal_is_reported_as_unsupported():
+    statement = {"Effect": "Allow", "NotPrincipal": {"AWS": "arn:aws:iam::1:root"}, "Action": "s3:GetObject", "Resource": "arn:aws:s3:::b/*"}
     finding = analyze_policy({"Statement": statement})["findings"][0]
     assert finding["rule_id"] == "IAM-010" and "CloudDoctor" in finding["description"]
 

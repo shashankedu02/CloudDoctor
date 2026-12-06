@@ -53,7 +53,7 @@ flowchart TD
 
     subgraph Server ["CloudDoctor Backend (FastAPI + SQLite)"]
         F["POST /api/analyze"] --> G[Strict Policy Parser]
-        G --> H["Rule Engine (IAM-001 to IAM-010)"]
+        G --> H["Rule Engine (IAM-001 to IAM-012)"]
         H --> I[Deterministic Risk Scorer]
         I --> J[(SQLite Metadata Store)]
         I --> K[JSON Analysis Response]
@@ -78,6 +78,8 @@ flowchart TD
 | **IAM-008** | Service Wildcards (e.g., `s3:*`, `iam:*`) | **High** | Surfaces broad wildcard grants within specific cloud services. |
 | **IAM-009** | `NotAction` / `NotResource` in Allow Statements | **Medium** | Highlights dangerous inverted permission logic. |
 | **IAM-010** | Unparseable / Non-standard Constructs | **Informational** | Flags syntax or structures requiring manual human review. |
+| **IAM-011** | Public principal on an allow statement | **High** | `Principal: "*"` (or `{"AWS":"*"}`) with no scoping condition such as `aws:PrincipalOrgID`, `aws:SourceArn`, `aws:SourceVpce`. Heuristic: reachability also depends on other policies and account settings. |
+| **IAM-012** | Role trust policy open to any principal | **Critical** | A trust statement that lets `Principal: "*"` call `sts:AssumeRole*` with no scoping condition (for example `sts:ExternalId`). |
 
 ---
 
