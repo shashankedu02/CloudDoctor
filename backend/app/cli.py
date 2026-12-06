@@ -93,11 +93,18 @@ def _text_report(files: list[dict[str, Any]], out: TextIO) -> None:
             if scan["unresolved"]:
                 out.write(f"  note: {scan['unresolved']} value(s) were not resolved and are shown as <...> placeholders\n")
             lines = scan["lines"]
+            covered: dict[int, list[str]] = {}
             for f in result["findings"]:
                 line = lines[f["statement_index"]] if f["statement_index"] < len(lines) else scan["line"]
+                if f.get("covered_by"):
+                    covered.setdefault(f["statement_index"], []).append(f["rule_id"])
+                    continue
                 tag = " (heuristic)" if f["heuristic"] else ""
                 out.write(f"  {scan['path']}:{line}: {f['severity'].upper()} {f['rule_id']} {f['title']}{tag}\n")
                 out.write(f"      matched: {', '.join(f['matched_actions'])}\n      fix: {f['recommendation']}\n")
+            for index, ids in covered.items():
+                at = lines[index] if index < len(lines) else scan["line"]
+                out.write(f"  {scan['path']}:{at}: the full-wildcard Action above also triggers {', '.join(ids)} (still counted in the score; see --format json)\n")
             via_star = [n for n in result.get("escalation_paths", []) if all(st["granted_by"].strip() in {"*", "*:*"} for st in n["steps"])]
             if via_star:
                 out.write(f"  patterns: a full-wildcard Action covers all {len(via_star)} recognised escalation patterns this tool checks (see --format json for each)\n")

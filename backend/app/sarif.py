@@ -67,7 +67,7 @@ def build_sarif(scans: list[dict[str, Any]], version: str, not_analysed: list[di
                         }
                     ],
                     "partialFingerprints": {"clouddoctor/v1": _fingerprint(scan["path"], f, origin)},
-                    "properties": {"severity": f["severity"], "confidence": f["confidence"], "matchedActions": f["matched_actions"]},
+                    "properties": {"severity": f["severity"], "confidence": f["confidence"], "matchedActions": f["matched_actions"], **({"coveredBy": f["covered_by"]} if f.get("covered_by") else {})},
                 }
             )
     return {
