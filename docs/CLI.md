@@ -7,10 +7,11 @@ python -m app.cli scan policies/ --format sarif -o clouddoctor.sarif
 cat policy.json | python -m app.cli scan -            # standard input
 ```
 
-Needs only the Python standard library for scanning; nothing is sent anywhere and policies are never executed.
+Needs only the Python standard library plus PyYAML (for CloudFormation templates). Nothing is sent anywhere and policies are never executed. It also reads policies embedded in CloudFormation and Terraform files: see [IAC.md](IAC.md).
 
 **Exit codes:** `0` nothing at or above `--fail-on` (default `high`), `1` at least one such finding, `2` a file could not be
-read or is not a valid policy. Use `--fail-on never` to report without failing.
+read or is not a valid policy. Use `--fail-on never` to report without failing. Policies in infrastructure files that cannot be
+analysed are reported as `NOT ANALYSED` and do not change the exit code, unless you add `--strict` (then exit `2`).
 
 **Formats:** `text` (file:line per finding), `json`, and `sarif` (2.1.0).
 

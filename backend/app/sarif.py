@@ -19,14 +19,17 @@ SECURITY_SEVERITY = {"Critical": "9.0", "High": "7.5", "Medium": "5.0", "Low": "
 HELP_URI = "https://github.com/shashankedu02/CloudDoctor#detection-rules"
 
 
-def _fingerprint(path: str, finding: dict[str, Any]) -> str:
+def _fingerprint(path: str, finding: dict[str, Any], origin: str | None = None) -> str:
     """Stable across runs: the same rule on the same statement of the same file keeps the same identity."""
     sid = finding.get("statement_sid") or f"#{finding['statement_index']}"
-    raw = "\x1f".join([path, finding["rule_id"], str(sid), ",".join(sorted(finding["matched_actions"]))])
+    parts = [path, finding["rule_id"], str(sid), ",".join(sorted(finding["matched_actions"]))]
+    if origin:  # several policies can sit in one file; the origin keeps their findings apart
+        parts.insert(1, origin)
+    raw = "\x1f".join(parts)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def build_sarif(scans: list[dict[str, Any]], version: str) -> dict[str, Any]:
+def build_sarif(scans: list[dict[str, Any]], version: str, not_analysed: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """`scans` is a list of {"path": str, "lines": list[int], "result": analyze_policy(...)} items."""
     rules = [
         {
@@ -44,14 +47,15 @@ def build_sarif(scans: list[dict[str, Any]], version: str) -> dict[str, Any]:
     for scan in scans:
         for f in scan["result"]["findings"]:
             lines = scan.get("lines") or []
-            line = lines[f["statement_index"]] if f["statement_index"] < len(lines) else 1
+            line = lines[f["statement_index"]] if f["statement_index"] < len(lines) else scan.get("line", 1)
+            origin = scan.get("origin")
             results.append(
                 {
                     "ruleId": f["rule_id"],
                     "ruleIndex": index[f["rule_id"]],
                     "level": LEVELS[f["severity"]],
                     "message": {
-                        "text": f"{f['title']}: {f['description']} Matched: {', '.join(f['matched_actions'])}. "
+                        "text": (f"[{origin}] " if origin else "") + f"{f['title']}: {f['description']} Matched: {', '.join(f['matched_actions'])}. "
                         f"Fix: {f['recommendation']}" + ("" if not f["heuristic"] else " (Heuristic: this is a pattern match, not a full policy evaluation.)")
                     },
                     "locations": [
@@ -62,7 +66,7 @@ def build_sarif(scans: list[dict[str, Any]], version: str) -> dict[str, Any]:
                             }
                         }
                     ],
-                    "partialFingerprints": {"clouddoctor/v1": _fingerprint(scan["path"], f)},
+                    "partialFingerprints": {"clouddoctor/v1": _fingerprint(scan["path"], f, origin)},
                     "properties": {"severity": f["severity"], "confidence": f["confidence"], "matchedActions": f["matched_actions"]},
                 }
             )
@@ -80,6 +84,19 @@ def build_sarif(scans: list[dict[str, Any]], version: str) -> dict[str, Any]:
                     }
                 },
                 "results": results,
+                "invocations": [
+                    {
+                        "executionSuccessful": True,
+                        "toolExecutionNotifications": [
+                            {
+                                "level": "note",
+                                "message": {"text": f"Not analysed [{n['origin']}]: {n['reason']}"},
+                                "locations": [{"physicalLocation": {"artifactLocation": {"uri": n["path"]}, "region": {"startLine": n["line"]}}}],
+                            }
+                            for n in (not_analysed or [])
+                        ],
+                    }
+                ],
             }
         ],
     }

@@ -24,6 +24,8 @@ AWS Identity and Access Management (IAM) policies are deceptively compact. A wil
 
 Scan policy files offline, fail a build on risky policies, or export SARIF for GitHub code scanning. See [docs/CLI.md](docs/CLI.md).
 
+The scanner also finds policies written inside **CloudFormation** (JSON or YAML) and **Terraform** files (`jsonencode`, heredoc JSON, `aws_iam_policy_document`) and reports each finding against the line in your file. Values it cannot know from the file alone (a `!Ref`, a Terraform reference) show as `<...>` placeholders, and anything it cannot analyse is listed as `NOT ANALYSED` with the reason, never skipped silently. Nothing is executed or resolved. What it covers and misses: [docs/IAC.md](docs/IAC.md).
+
 ```
 cd backend && python -m app.cli scan ../sample_policies --fail-on high
 ```
