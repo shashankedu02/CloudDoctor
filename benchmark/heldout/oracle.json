@@ -1,0 +1,106 @@
+{
+  "source": "https://github.com/RhinoSecurityLabs/pacu",
+  "commit": "7dd34aa0856b2a964763a70be9dc9d78abc08a81",
+  "table": "user_escalation_methods",
+  "methods": {
+    "AddUserToGroup": [
+      "iam:addusertogroup"
+    ],
+    "AttachGroupPolicy": [
+      "iam:attachgrouppolicy"
+    ],
+    "AttachRolePolicy": [
+      "iam:attachrolepolicy",
+      "sts:assumerole"
+    ],
+    "AttachUserPolicy": [
+      "iam:attachuserpolicy"
+    ],
+    "CodeStarCreateProjectFromTemplate": [
+      "codestar:createprojectfromtemplate"
+    ],
+    "CodeStarCreateProjectThenAssociateTeamMember": [
+      "codestar:associateteammember",
+      "codestar:createproject"
+    ],
+    "CreateAccessKey": [
+      "iam:createaccesskey"
+    ],
+    "CreateEC2WithExistingIP": [
+      "ec2:runinstances",
+      "iam:passrole"
+    ],
+    "CreateLoginProfile": [
+      "iam:createloginprofile"
+    ],
+    "CreateNewPolicyVersion": [
+      "iam:createpolicyversion"
+    ],
+    "EditExistingLambdaFunctionWithRole": [
+      "lambda:updatefunctioncode"
+    ],
+    "PassExistingRoleToNewCloudFormation": [
+      "cloudformation:createstack",
+      "iam:passrole"
+    ],
+    "PassExistingRoleToNewCodeStarProject": [
+      "codestar:createproject",
+      "iam:passrole"
+    ],
+    "PassExistingRoleToNewDataPipeline": [
+      "datapipeline:createpipeline",
+      "datapipeline:putpipelinedefinition",
+      "iam:passrole"
+    ],
+    "PassExistingRoleToNewGlueDevEndpoint": [
+      "glue:createdevendpoint",
+      "glue:getdevendpoint",
+      "iam:passrole"
+    ],
+    "PassExistingRoleToNewLambdaThenInvoke": [
+      "iam:passrole",
+      "lambda:createfunction",
+      "lambda:invokefunction"
+    ],
+    "PassExistingRoleToNewLambdaThenInvokeCrossAccount": [
+      "iam:passrole",
+      "lambda:addpermission",
+      "lambda:createfunction"
+    ],
+    "PassExistingRoleToNewLambdaThenTriggerWithExistingDynamo": [
+      "iam:passrole",
+      "lambda:createeventsourcemapping",
+      "lambda:createfunction"
+    ],
+    "PassExistingRoleToNewLambdaThenTriggerWithNewDynamo": [
+      "dynamodb:createtable",
+      "dynamodb:putitem",
+      "iam:passrole",
+      "lambda:createeventsourcemapping",
+      "lambda:createfunction"
+    ],
+    "PutGroupPolicy": [
+      "iam:putgrouppolicy"
+    ],
+    "PutRolePolicy": [
+      "iam:putrolepolicy",
+      "sts:assumerole"
+    ],
+    "PutUserPolicy": [
+      "iam:putuserpolicy"
+    ],
+    "SetExistingDefaultPolicyVersion": [
+      "iam:setdefaultpolicyversion"
+    ],
+    "UpdateExistingGlueDevEndpoint": [
+      "glue:updatedevendpoint"
+    ],
+    "UpdateLoginProfile": [
+      "iam:updateloginprofile"
+    ],
+    "UpdateRolePolicyToAssumeIt": [
+      "iam:updateassumerolepolicy",
+      "sts:assumerole"
+    ]
+  }
+}
