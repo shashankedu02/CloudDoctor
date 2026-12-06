@@ -59,7 +59,7 @@ def test_samples_and_rules():
     names = {s["name"] for s in client.get("/api/samples").json()}
     assert {"critical_admin", "moderate_risk", "safer_read_only"} <= names
     assert client.get("/api/samples/critical_admin").status_code == 200
-    assert len(client.get("/api/rules").json()) == 12
+    assert len(client.get("/api/rules").json()) == 13
 
 
 def test_sample_path_traversal_is_blocked():

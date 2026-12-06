@@ -71,7 +71,7 @@ flowchart TD
 
     subgraph Server ["CloudDoctor Backend (FastAPI + SQLite)"]
         F["POST /api/analyze"] --> G[Strict Policy Parser]
-        G --> H["Rule Engine (IAM-001 to IAM-012)"]
+        G --> H["Rule Engine (IAM-001 to IAM-013)"]
         H --> I[Deterministic Risk Scorer]
         I --> J[(SQLite Metadata Store)]
         I --> K[JSON Analysis Response]
@@ -98,6 +98,7 @@ flowchart TD
 | **IAM-010** | Unparseable / Non-standard Constructs | **Informational** | Flags syntax or structures requiring manual human review. |
 | **IAM-011** | Public principal on an allow statement | **High** | `Principal: "*"` (or `{"AWS":"*"}`) with no scoping condition such as `aws:PrincipalOrgID`, `aws:SourceArn`, `aws:SourceVpce`. Heuristic: reachability also depends on other policies and account settings. |
 | **IAM-012** | Role trust policy open to any principal | **Critical** | A trust statement that lets `Principal: "*"` call `sts:AssumeRole*` with no scoping condition (for example `sts:ExternalId`). |
+| **IAM-013** | Public principal on write, delete or decrypt-class actions | **Critical** | `Principal: "*"` with no scoping condition on actions that change or delete data, send messages, or decrypt or read secrets: S3 put/delete/ACL/policy, SQS send/receive/delete/purge, SNS publish/subscribe, KMS decrypt/encrypt/generate-data-key/create-grant, Secrets Manager `GetSecretValue`, ECR put/delete/set-policy (a wildcard such as `s3:*` or `*` counts). Heuristic: reachability also depends on other policies and account settings, and the action list is a choice, not a complete measure of harm. Added after the first benchmark was frozen; see docs/BENCHMARK.md. |
 
 ---
 

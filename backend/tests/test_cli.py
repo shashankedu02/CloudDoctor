@@ -61,7 +61,7 @@ def test_sarif_structure(tmp_path):
     assert doc["version"] == "2.1.0"
     run0 = doc["runs"][0]
     ids = [r["id"] for r in run0["tool"]["driver"]["rules"]]
-    assert ids == sorted(set(ids)) and len(ids) == 12
+    assert ids == sorted(set(ids)) and len(ids) == 13
     assert run0["results"], "expected findings"
     for res in run0["results"]:
         assert ids[res["ruleIndex"]] == res["ruleId"]

@@ -50,10 +50,10 @@ fingerprint stability. **Not tested:** upload to a real GitHub code-scanning das
 SARIF JSON schema (the schema could not be fetched in the build environment). Findings keep the existing caveat: heuristic
 checks, not a full IAM evaluation.
 
-## Resource and trust policies (IAM-011, IAM-012)
+## Resource and trust policies (IAM-011, IAM-012, IAM-013)
 
 CloudDoctor reads `Principal` on bucket and role-trust statements. A statement that allows `Principal: "*"` (or
-`{"AWS": "*"}`) with no scoping condition is **IAM-011** (High); the same for `sts:AssumeRole*` is **IAM-012** (Critical).
+`{"AWS": "*"}`) with no scoping condition is **IAM-011** (High); the same for `sts:AssumeRole*` is **IAM-012** (Critical); and the same on write, delete, send or decrypt-class actions (S3, SQS, SNS, KMS, Secrets Manager, ECR) is **IAM-013** (Critical), so a public read-only bucket is IAM-011 only.
 A condition on `aws:PrincipalOrgID`, `aws:PrincipalArn`, `aws:SourceArn`, `aws:SourceVpce`, `sts:ExternalId` and similar keys
 suppresses the finding. **Limits:** the check looks only for the presence of such a key, not whether its value is actually
 restrictive; it does not evaluate Deny statements elsewhere, S3 Block Public Access, or other policy layers, so IAM-011 is a

@@ -145,8 +145,8 @@ def suggest(statements: list[dict[str, Any]], findings: list[dict[str, Any]]) ->
                         rules,
                     )
                 )
-        if rules & {"IAM-011", "IAM-012"}:
-            hit = sorted(rules & {"IAM-011", "IAM-012"})
+        if rules & {"IAM-011", "IAM-012", "IAM-013"}:
+            hit = sorted(rules & {"IAM-011", "IAM-012", "IAM-013"})
             out.append(_entry(index, hit, 'Name your own account instead of Principal "*"', statement, [_principal_replacement(statement)], rules))
             out.append(_entry(index, hit, "Keep the principal but limit it to your AWS Organization", statement, [_org_condition(statement)], rules))
         if "IAM-007" in rules:

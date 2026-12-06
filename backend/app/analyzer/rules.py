@@ -21,7 +21,17 @@ RULES = [
     ("IAM-010", "Unsupported policy construct", "Informational"),
     ("IAM-011", "Public principal on an allow statement", "High"),
     ("IAM-012", "Role trust policy open to any principal", "Critical"),
+    ("IAM-013", "Public principal on write, delete or decrypt-class actions", "Critical"),
 ]
+
+# Actions that let an outsider change data, remove it, or read secrets, when granted to Principal "*" on a resource policy.
+# Chosen from the services CloudDoctor reads resource policies for (S3, SQS, SNS, KMS, Secrets Manager, ECR). A list, not a measure of harm.
+PUBLIC_DANGEROUS = {
+    "s3:putobject", "s3:deleteobject", "s3:deleteobjectversion", "s3:putobjectacl", "s3:putbucketacl", "s3:putbucketpolicy", "s3:deletebucket",
+    "s3:deletebucketpolicy", "sqs:sendmessage", "sqs:receivemessage", "sqs:deletemessage", "sqs:purgequeue", "sns:publish", "sns:subscribe",
+    "kms:decrypt", "kms:encrypt", "kms:generatedatakey", "kms:creategrant", "secretsmanager:getsecretvalue", "ecr:putimage",
+    "ecr:batchdeleteimage", "ecr:setrepositorypolicy",
+}  # fmt: skip
 
 ASSUME_ACTIONS = {"sts:assumerole", "sts:assumerolewithwebidentity", "sts:assumerolewithsaml"}
 # Conditions that narrow who can use a statement that names Principal "*". Heuristic: presence is enough to suppress
@@ -260,6 +270,21 @@ def evaluate(statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
                         assume + wildcard_assume,
                         'Any AWS principal can be allowed to assume this role because the trust statement names Principal "*" with no scoping condition.',
                         "Name the exact account or role ARNs in Principal, or add a condition such as aws:PrincipalOrgID, aws:PrincipalArn or sts:ExternalId.",
+                    )
+                )
+            risky = _covering(other, PUBLIC_DANGEROUS) + [a for a in other if a.strip().lower() in PUBLIC_DANGEROUS]
+            if risky:
+                findings.append(
+                    finding(
+                        "IAM-013",
+                        "Public principal on write, delete or decrypt-class actions",
+                        "Critical",
+                        index,
+                        statement,
+                        sorted(set(risky)),
+                        'The statement lets Principal "*" with no scoping condition change or delete data, send messages, or decrypt or read secrets. Whether the resource is actually reachable also depends on other policies and account settings (for example S3 Block Public Access), which CloudDoctor does not evaluate.',
+                        "Name specific principals, or add a scoping condition such as aws:PrincipalOrgID, aws:SourceArn or aws:SourceVpce, and grant only the actions needed.",
+                        True,
                     )
                 )
             if other:

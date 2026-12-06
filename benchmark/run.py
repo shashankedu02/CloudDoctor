@@ -48,12 +48,13 @@ def run() -> dict:
                 "paths": [p["id"] for p in result["escalation_paths"]],
             }
         )
-    return {"protocol": data["protocol"], "rows": rows}
+    return {"protocol": data["protocol"], "protocol_v2": data.get("protocol_v2", ""), "rows": rows}
 
 
 def report(d: dict) -> str:
     rows = d["rows"]
     rule_rows = [r for r in rows if r["kind"] == "rule"]
+    v2_rows = [r for r in rows if r["kind"] == "rule_v2"]
     gap_rows = [r for r in rows if r["kind"] == "gap"]
     exact = [r for r in rule_rows if r["expected"] == r["actual"]]
     lines = [
@@ -105,11 +106,23 @@ def report(d: dict) -> str:
     lines += [
         "",
         (
-            "**Reading these mismatches (written after the run; the expectations were not edited).** All three are statements whose Action is a full wildcard "
+            "**Reading these mismatches (written after the run; the expectations were not edited).** Three of the four (`admin-star`, `public-admin`, `star-colon-star`) are statements whose Action is a full wildcard "
             "(`*` or `*:*`). The tool also fires IAM-002 to IAM-007 on them, because `*` matches every sensitive action and the resource is `*`. That is "
             "technically consistent with how IAM treats `*`, but it is redundant: one admin statement produces 7 findings where the author expected 1. "
             "It lowers the measured precision of IAM-002 to IAM-006. Reporting the wildcard once was tried and reverted: existing tests deliberately require that `*` is detected as granting `iam:PassRole` and the other sensitive actions (a wildcard-matching bug fix), so the findings are kept and the benchmark still counts them. Since then each of those findings carries a `covered_by: IAM-001` tag and the text report shows them as one line, so the redundancy is a counting cost in this benchmark, not a reading cost for a user."
         ),
+        "",
+        "**The fourth, `sqs-public-send`, and the IAM-013 column.** IAM-013 was added after these 45 cases were frozen, so it appears as an unexpected extra on two of them (`public-admin`, `sqs-public-send`). Both are policies the new rule is meant to flag (a public principal that can send messages, or can do everything). Their expectations were not edited, which is why IAM-013 shows 0 precision here; see the separate IAM-013 section for the cases written for it.",
+        "",
+        "## IAM-013 cases (added after the freeze)",
+        "",
+        f"- {d['protocol_v2']}",
+        f"- Cases where the rule set equals the expected set exactly: **{pct(sum(1 for r in v2_rows if r['expected'] == r['actual']), len(v2_rows))}**.",
+        "- A perfect score is expected here: the rule and these cases were written by the same author from the same definition. It shows the rule does what its definition says, not that the definition is right.",
+        "",
+        "| case | expected | actual |",
+        "|---|---|---|",
+        *[f"| {r['id']} | {', '.join(r['expected']) or 'none'} | {', '.join(r['actual']) or 'none'} |" for r in v2_rows],
         "",
         "## Known gaps (a reviewer would flag these; no rule covers them)",
         "",
