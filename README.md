@@ -28,7 +28,7 @@ The scanner also finds policies written inside **CloudFormation** (JSON or YAML)
 
 `--suggest` prints deterministic least-privilege diffs for risky statements (scoping sensitive IAM actions to ARN placeholders, replacing a public principal, adding condition templates). Each is re-scanned and states which findings it clears; `*` actions get advice only, never an invented action list. See [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
 
-Each result also lists **escalation-pattern notes**: which of 16 recognised IAM privilege-escalation patterns the granted actions line up with, citing the granting statements, worded as "lines up with", never as "exploitable". See [docs/ESCALATION.md](docs/ESCALATION.md).
+Each result also lists **escalation-pattern notes**: which of 27 recognised privilege-escalation patterns (IAM, plus Lambda, Glue, CloudFormation, Data Pipeline, CodeBuild, SageMaker, SSM and EC2 Instance Connect) the granted actions line up with, citing the granting statements, worded as "lines up with", never as "exploitable". See [docs/ESCALATION.md](docs/ESCALATION.md).
 
 A small benchmark (45 handwritten policies, expectations frozen in git before the run) reports per-rule precision and recall with intervals, the cases that disagreed, and five gaps the rules do not cover: [docs/BENCHMARK.md](docs/BENCHMARK.md). It is written by the tool's author, so it is a consistency check, not real-world accuracy.
 
@@ -45,6 +45,15 @@ cd backend && pip install .          # then: clouddoctor scan ../sample_policies
 ```
 
 The packaging was checked by building and installing it into a clean folder and running the installed `clouddoctor` command; it has not been published to PyPI.
+
+## Evidence on public policies
+
+CloudDoctor was run on [BishopFox/iam-vulnerable](https://github.com/BishopFox/iam-vulnerable) (MIT, pinned commit), whose policy names say which are exploitable and which are not. The protocol and my predictions were committed before the first run.
+
+- **First run (the honest figure):** 29 of 37 exploitable policies detected (78%, 95% CI 63-89%); 3 of 5 not-exploitable policies flagged. [docs/PUBLIC_BENCHMARK_FIRST_RUN.md](docs/PUBLIC_BENCHMARK_FIRST_RUN.md)
+- **After I added patterns for the services it missed:** 36 of 37 on the same set. That number is **tuned to the set and is not an accuracy figure**. [docs/PUBLIC_BENCHMARK.md](docs/PUBLIC_BENCHMARK.md)
+- The one remaining miss needs two policies evaluated together, which CloudDoctor does not do.
+- CI checks the SARIF output against the official SARIF 2.1.0 schema and that the benchmark file matches a fresh run.
 
 ## Key Features
 

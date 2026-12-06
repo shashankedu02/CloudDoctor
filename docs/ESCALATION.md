@@ -12,7 +12,7 @@ actions line up with a recognised privilege-escalation pattern, and here is the 
    permissions boundaries, SCPs and condition values, none of which are evaluated. Every note carries that caveat.
 3. **What is not evaluated is said.** If a step sits under a `Condition`, the policy has `Deny` statements, or some `Allow` statements use
    `NotAction`, the note says so. `Deny` and `NotAction` statements never grant anything for these notes.
-4. **Deterministic.** A fixed table of 16 patterns (`backend/app/analyzer/paths.py`), in a fixed order. No scoring, no guessing.
+4. **Deterministic.** A fixed table of 27 patterns (`backend/app/analyzer/paths.py`), in a fixed order. No scoring, no guessing.
 
 ## The patterns
 
@@ -26,7 +26,7 @@ a policy with no note is not shown to be free of escalation routes.
 
 ## Text output
 
-A full-wildcard `Action: "*"` covers every pattern, so the text report prints one summary line for it instead of 16 notes; the JSON lists
+A full-wildcard `Action: "*"` covers every pattern, so the text report prints one summary line for it instead of 27 notes; the JSON lists
 each one. Specific patterns print with the statement line and resource scope.
 
 ## Tests (`backend/tests/test_paths.py`)
@@ -41,4 +41,4 @@ each one. Specific patterns print with the statement line and resource scope.
 ## Limits
 
 Single-policy view only: a pattern whose actions are split across two different policies is not seen. Resource scope is reported, not
-reasoned about (for example, whether `user/ci-*` includes the caller). No pattern beyond the 16 is detected.
+reasoned about (for example, whether `user/ci-*` includes the caller). No pattern beyond the 27 is detected.

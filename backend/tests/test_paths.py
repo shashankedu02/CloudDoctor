@@ -92,7 +92,7 @@ def test_pattern_table_is_well_formed():
         assert pid not in seen and re.fullmatch(r"[a-z0-9-]+", pid)
         seen.add(pid)
         assert title and meaning and needed and len(set(needed)) == len(needed)
-        assert all(re.fullmatch(r"[a-z0-9]+:[A-Za-z]+", a) for a in needed)
+        assert all(re.fullmatch(r"[a-z0-9-]+:[A-Za-z]+", a) for a in needed)
 
 
 def covers(grant: str, action: str) -> bool:
@@ -154,3 +154,22 @@ def test_cli_text_collapses_full_wildcard_and_lists_specific_patterns(tmp_path):
     assert "pattern: Create credentials for another user [create-access-key]" in text
     assert text.count("pattern: ") == 1  # the wildcard file adds one summary line, not 16 notes
     assert CAVEAT in text
+
+
+NEW_IDS = [
+    "update-lambda-code", "update-glue-dev-endpoint", "update-cloudformation-stack", "passrole-glue", "passrole-datapipeline",
+    "passrole-codebuild", "passrole-sagemaker-notebook", "sagemaker-presigned-notebook-url", "ssm-send-command", "ssm-start-session", "ec2-instance-connect",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("pid", NEW_IDS)
+def test_added_patterns_need_every_action_and_name_their_statement(pid):
+    needed = next(n for i, _, n, _ in PATTERNS if i == pid)
+
+    def notes(actions):
+        policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": list(actions), "Resource": "*"}]}
+        return [n["id"] for n in analyze_policy(policy)["escalation_paths"]]
+
+    assert pid in notes(needed)
+    if len(needed) > 1:
+        assert pid not in notes(needed[:-1])  # one missing action: no note
