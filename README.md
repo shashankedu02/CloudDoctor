@@ -28,6 +28,8 @@ The scanner also finds policies written inside **CloudFormation** (JSON or YAML)
 
 `--suggest` prints deterministic least-privilege diffs for risky statements (scoping sensitive IAM actions to ARN placeholders, replacing a public principal, adding condition templates). Each is re-scanned and states which findings it clears; `*` actions get advice only, never an invented action list. See [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
 
+The readers are fuzzed with damaged and hostile files; the three real crashes that found (and their fixes) are in [docs/HARDENING.md](docs/HARDENING.md).
+
 ```
 cd backend && python -m app.cli scan ../sample_policies --fail-on high
 ```
