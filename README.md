@@ -38,6 +38,14 @@ The readers are fuzzed with damaged and hostile files; the three real crashes th
 cd backend && python -m app.cli scan ../sample_policies --fail-on high
 ```
 
+Or install the command (needs only PyYAML; the web API is the optional `api` extra):
+
+```
+cd backend && pip install .          # then: clouddoctor scan ../sample_policies --fail-on high
+```
+
+The packaging was checked by building and installing it into a clean folder and running the installed `clouddoctor` command; it has not been published to PyPI.
+
 ## Key Features
 
 - **Strict IAM Document Parser:** Handles IAM policy structure, single strings vs. arrays for `Action` and `Resource`, `NotAction`, `NotResource`, `Condition` blocks, and `Effect` (`Allow` vs. `Deny`).
