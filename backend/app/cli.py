@@ -98,6 +98,16 @@ def _text_report(files: list[dict[str, Any]], out: TextIO) -> None:
                 tag = " (heuristic)" if f["heuristic"] else ""
                 out.write(f"  {scan['path']}:{line}: {f['severity'].upper()} {f['rule_id']} {f['title']}{tag}\n")
                 out.write(f"      matched: {', '.join(f['matched_actions'])}\n      fix: {f['recommendation']}\n")
+            via_star = [n for n in result.get("escalation_paths", []) if all(st["granted_by"].strip() in {"*", "*:*"} for st in n["steps"])]
+            if via_star:
+                out.write(f"  patterns: a full-wildcard Action covers all {len(via_star)} recognised escalation patterns this tool checks (see --format json for each)\n")
+            for note in result.get("escalation_paths", []):
+                if note in via_star:
+                    continue
+                where_steps = "; ".join(
+                    f"{st['action']} (statement at line {lines[st['statement_index']] if st['statement_index'] < len(lines) else scan['line']}, {st['resource_scope']})" for st in note["steps"]
+                )
+                out.write(f"  pattern: {note['title']} [{note['id']}]: {where_steps}\n      {note['meaning']}\n      {note['notes'][0]}\n")
             for sug in scan.get("suggestions", []):
                 at = lines[sug["statement_index"]] if sug["statement_index"] < len(lines) else scan["line"]
                 if sug["kind"] == "advice":

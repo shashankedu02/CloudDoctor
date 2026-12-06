@@ -1,6 +1,7 @@
 from collections import Counter
 
 from .parser import parse_policy
+from .paths import escalation_paths
 from .rules import evaluate
 from .scoring import score_findings
 
@@ -20,6 +21,7 @@ def analyze_policy(policy: dict | str) -> dict:
             "risk_explanation": "Deterministic heuristic priority score; it is not AWS-certified and does not prove exploitability.",
         },
         "findings": findings,
+        "escalation_paths": escalation_paths(parsed["Statement"], findings),
         "analysed_statement_count": len(parsed["Statement"]),
         "rules_triggered": sorted({f["rule_id"] for f in findings}),
     }
