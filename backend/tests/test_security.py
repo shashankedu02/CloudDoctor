@@ -59,3 +59,12 @@ def test_only_the_newest_scans_are_kept(monkeypatch):
         client.post("/api/analyze", json={"policy": POLICY, "policy_name": f"p{i}"})
     names = [row["policy_name"] for row in database.list_scans()]
     assert names == ["p5", "p4", "p3"]
+
+
+def test_absurdly_nested_json_is_a_validation_error_not_a_crash():
+    from app.analyzer.parser import PolicyValidationError, parse_policy
+
+    with pytest.raises(PolicyValidationError):
+        parse_policy("[" * 100_000)
+    response = client.post("/api/analyze", json={"policy": "[" * 100_000})
+    assert response.status_code == 422

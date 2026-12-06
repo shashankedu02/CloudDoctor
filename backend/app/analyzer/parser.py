@@ -31,6 +31,8 @@ def parse_policy(policy: dict[str, Any] | str) -> dict[str, Any]:
             policy = json.loads(policy)
         except json.JSONDecodeError as exc:
             raise PolicyValidationError(f"Invalid JSON: {exc.msg}.") from exc
+        except RecursionError as exc:  # "[[[[..." 100,000 deep would otherwise surface as a 500 error
+            raise PolicyValidationError("Invalid JSON: nested too deeply.") from exc
     if not isinstance(policy, dict) or not policy:
         raise PolicyValidationError("Policy must be a non-empty JSON object.")
     statements = policy.get("Statement")

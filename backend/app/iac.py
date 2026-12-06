@@ -234,7 +234,7 @@ def _add_cfn_document(out: Extraction, doc: Any, doc_node: yaml.Node | None, ori
     if isinstance(doc, str):  # RepositoryPolicyText and similar may be a JSON string
         try:
             doc = json.loads(doc)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             out.not_analysed.append(NotAnalysed(origin, line, "the policy is a string that is not valid JSON"))
             return
         doc_node = None
@@ -605,6 +605,9 @@ def _hcl_policy_value(out: Extraction, value: Any, line: int, origin: str, data_
             doc = json.loads(text)
         except json.JSONDecodeError as exc:
             out.not_analysed.append(NotAnalysed(origin, line, f"the policy text is not plain JSON ({exc.msg}); template directives are not evaluated"))
+            return
+        except RecursionError:
+            out.not_analysed.append(NotAnalysed(origin, line, "the policy text is nested too deeply to read"))
             return
         counter[0] += text.count("${")
         stmt_lines = [n + base - 1 for n in statement_lines(text)]
