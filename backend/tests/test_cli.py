@@ -94,7 +94,7 @@ def test_output_file_and_json_format(tmp_path):
 def test_chains_and_principal_commands(tmp_path):
     import json as _json
 
-    root = Path(__file__).resolve().parents[2] / "sample_policies" / "chains" / "three_hops.json"
+    root = Path(__file__).resolve().parents[2] / "sample_accounts" / "three_hops.json"
     out = io.StringIO()
     assert run(["chains", str(root)], out) == 1  # a path to a full-admin principal exits 1
     assert "path (3 hop(s))" in out.getvalue() and "role/admin" in out.getvalue()

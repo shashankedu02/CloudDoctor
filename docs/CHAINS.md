@@ -10,7 +10,7 @@ All files are treated as policies of **one** principal. A recognised escalation 
 
 ## `chains`: multi-hop role assumption
 ```
-python -m app.cli chains account.json     # see sample_policies/chains/three_hops.json
+python -m app.cli chains account.json     # see sample_accounts/three_hops.json
 ```
 An edge A to role B needs **both** A's effective permissions to allow `sts:AssumeRole` on B's ARN and B's trust policy to name A, A's account root or `*`. A principal is "full admin" when its effective permissions include Action `*` on `*`. The report gives the shortest chain from each principal to a full-admin principal, at most 5 hops. Exit code 1 if any chain exists.
 
