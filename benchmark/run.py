@@ -68,8 +68,10 @@ def report(d: dict) -> str:
             "- The expected set for each case comes from what each rule's title and definition says it should flag. It is **my reading of the rules, "
             "not an independent expert label and not AWS ground truth**. The frozen expectations are in git before the results (commit history shows the order)."
         ),
-        f"- {len(rule_rows)} rule cases and {len(gap_rows)} known-gap cases (`benchmark/cases.json`). The set is **small and written by the author of the tool**, "
-        "so agreement here is a consistency check, not a measure of real-world accuracy.",
+        (
+            f"- {len(rule_rows)} rule cases and {len(gap_rows)} known-gap cases (`benchmark/cases.json`). The set is **small and written by the author of the tool**, "
+            "so agreement here is a consistency check, not a measure of real-world accuracy."
+        ),
         "",
         "## Result",
         "",
@@ -125,8 +127,10 @@ def report(d: dict) -> str:
     ]
     lines += [
         "",
-        f"Rule findings on known-gap cases: {sum(1 for r in gap_rows if r['actual'])} of {len(gap_rows)} (expected 0). "
-        f"Escalation-pattern notes present: {sum(1 for r in gap_rows if r['paths'])} of {len(gap_rows)}.",
+        (
+            f"Rule findings on known-gap cases: {sum(1 for r in gap_rows if r['actual'])} of {len(gap_rows)} (expected 0). "
+            f"Escalation-pattern notes present: {sum(1 for r in gap_rows if r['paths'])} of {len(gap_rows)}."
+        ),
         "",
         "## Limits",
         "",
