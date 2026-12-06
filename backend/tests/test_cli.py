@@ -1,5 +1,6 @@
 import io
 import json
+from pathlib import Path
 
 from app.analyzer.locate import statement_lines
 from app.cli import run
@@ -88,3 +89,21 @@ def test_output_file_and_json_format(tmp_path):
     assert code == 1 and text == ""
     data = json.loads(out.read_text())
     assert data["scans"][0]["risk_level"] in {"High", "Critical"} and data["errors"] == []
+
+
+def test_chains_and_principal_commands(tmp_path):
+    import json as _json
+
+    root = Path(__file__).resolve().parents[2] / "sample_policies" / "chains" / "three_hops.json"
+    out = io.StringIO()
+    assert run(["chains", str(root)], out) == 1  # a path to a full-admin principal exits 1
+    assert "path (3 hop(s))" in out.getvalue() and "role/admin" in out.getvalue()
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}")
+    out = io.StringIO()
+    assert run(["chains", str(bad)], out) == 2 and "not analysed" in out.getvalue()
+    p1, p2 = tmp_path / "a.json", tmp_path / "b.json"
+    p1.write_text(_json.dumps({"Statement": [{"Effect": "Allow", "Action": "iam:PassRole", "Resource": "*"}]}))
+    p2.write_text(_json.dumps({"Statement": [{"Effect": "Allow", "Action": ["lambda:CreateFunction", "lambda:InvokeFunction"], "Resource": "*"}]}))
+    out = io.StringIO()
+    assert run(["principal", str(p1), str(p2)], out) == 1 and "passrole-lambda" in out.getvalue()

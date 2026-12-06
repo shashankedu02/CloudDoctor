@@ -23,7 +23,7 @@ from .analyzer.parser import PolicyValidationError
 from .sarif import build_sarif
 from .suggest import suggest
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 ORDER = {"Informational": 0, "Low": 1, "Medium": 2, "High": 3, "Critical": 4}
 FAIL_ON = {"never": 99, "informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 
@@ -132,6 +132,57 @@ def _text_report(files: list[dict[str, Any]], out: TextIO) -> None:
     out.write("Scores are a deterministic heuristic, not AWS-certified, and do not prove exploitability.\n")
 
 
+def _load_json(path: str, stdin: TextIO) -> Any:
+    return json.loads(stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8-sig"))
+
+
+def _principal_command(args: argparse.Namespace, stdout: TextIO, stdin: TextIO) -> int:
+    from .analyzer.effective import analyze_principal
+
+    try:
+        policies = [_load_json(p, stdin) for p in args.policies]
+        boundary = _load_json(args.boundary, stdin) if args.boundary else None
+        result = analyze_principal(policies, boundary)
+    except (OSError, ValueError) as exc:  # unreadable file, bad JSON and PolicyValidationError are all ValueError or OSError
+        stdout.write(f"not analysed: {exc}\n")
+        return 2
+    if args.format == "json":
+        json.dump(result, stdout, indent=2)
+        stdout.write("\n")
+    else:
+        stdout.write(f"{result['policy_count']} policy(ies){' with a permissions boundary' if result['boundary_applied'] else ''}: full admin: {'yes' if result['full_admin'] else 'no'}\n")
+        for n in result["escalation_paths"]:
+            steps = "; ".join(f"{st['action']} (policy {st['policy_index']}, statement {st['statement_index']}, {st['resource_scope']})" for st in n["steps"])
+            mark = " [partly denied]" if n["partly_denied"] else ""
+            stdout.write(f"  pattern: {n['title']} [{n['id']}]{mark}: {steps}\n")
+        for b in result["blocked_patterns"]:
+            stdout.write(f"  blocked: {b['title']} [{b['id']}]: {b['blocked_by']}\n")
+        stdout.write(f"{result['not_modelled']}\n")
+    return 1 if result["escalation_paths"] else 0
+
+
+def _chains_command(args: argparse.Namespace, stdout: TextIO, stdin: TextIO) -> int:
+    from .analyzer.chains import ChainInputError, analyze
+
+    try:
+        result = analyze(_load_json(args.file, stdin))
+    except (OSError, ValueError, ChainInputError) as exc:
+        stdout.write(f"not analysed: {exc}\n")
+        return 2
+    if args.format == "json":
+        json.dump(result, stdout, indent=2)
+        stdout.write("\n")
+    else:
+        stdout.write(f"{result['principals']} principal(s); full admin: {', '.join(result['full_admin_principals']) or 'none'}\n")
+        for p in result["paths_to_full_admin"]:
+            chain = " -> ".join([p["hops"][0]["from"]] + [h["to"] for h in p["hops"]])
+            stdout.write(f"  path ({len(p['hops'])} hop(s)): {chain}\n")
+        if not result["paths_to_full_admin"]:
+            stdout.write(f"  no chain of up to {result['max_hops']} assumptions reaches a full-admin principal in this file\n")
+        stdout.write("Trust-policy conditions, SCPs and anything outside the file are not evaluated.\n")
+    return 1 if result["paths_to_full_admin"] else 0
+
+
 def run(argv: list[str], stdout: TextIO = sys.stdout, stdin: TextIO = sys.stdin) -> int:
     parser = argparse.ArgumentParser(prog="clouddoctor", description="Offline AWS IAM policy analyser.")
     parser.add_argument("--version", action="version", version=f"clouddoctor {__version__}")
@@ -143,7 +194,18 @@ def run(argv: list[str], stdout: TextIO = sys.stdout, stdin: TextIO = sys.stdin)
     scan.add_argument("--output", "-o", help="write the report to this file instead of standard output")
     scan.add_argument("--suggest", action="store_true", help="also print deterministic least-privilege suggestions as diffs (never applied to your files)")
     scan.add_argument("--strict", action="store_true", help="exit 2 if any policy could not be analysed (default: report it and carry on)")
+    principal = sub.add_parser("principal", help="escalation patterns across several policies of one principal, with an optional permissions boundary")
+    principal.add_argument("policies", nargs="+")
+    principal.add_argument("--boundary", help="permissions boundary policy file")
+    principal.add_argument("--format", choices=["text", "json"], default="text")
+    chains = sub.add_parser("chains", help="multi-hop role-assumption paths to a full-admin principal, from a JSON file of principals")
+    chains.add_argument("file")
+    chains.add_argument("--format", choices=["text", "json"], default="text")
     args = parser.parse_args(argv)
+    if args.command == "principal":
+        return _principal_command(args, stdout, stdin)
+    if args.command == "chains":
+        return _chains_command(args, stdout, stdin)
 
     collected = _collect(args.paths)
     if not collected:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import Any
 
 SENSITIVE = {"iam:attachrolepolicy", "iam:putrolepolicy", "iam:createpolicyversion", "iam:setdefaultpolicyversion", "iam:createaccesskey", "iam:passrole"}
@@ -108,6 +109,7 @@ def finding(rule_id: str, title: str, severity: str, index: int, statement: dict
     }
 
 
+@lru_cache(maxsize=131072)  # many distinct wildcards in a big policy would otherwise recompile the same regexes thousands of times
 def _pattern(action: str) -> re.Pattern[str]:
     """Compile an IAM action pattern: case-insensitive, `*` = any run of characters, `?` = one character."""
     escaped = re.escape(action.lower()).replace(r"\*", ".*").replace(r"\?", ".")

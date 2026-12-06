@@ -5,6 +5,7 @@ import io
 import itertools
 import json
 import re
+from pathlib import Path
 
 from app.analyzer.engine import analyze_policy
 from app.analyzer.parser import parse_policy
@@ -152,3 +153,35 @@ def test_cli_suggest_flag_prints_diffs_and_json(tmp_path):
     data = json.loads(cli(["scan", str(p), "--suggest", "--format", "json"])[1])
     assert data["scans"][0]["suggestions"][0]["kind"] == "edit"
     assert p.read_text().count("ROLE_NAME") == 0  # the file is never modified
+
+
+def _policies_to_check():
+    root = Path(__file__).resolve().parents[2]
+    for case in json.loads((root / "benchmark" / "cases.json").read_text(encoding="utf-8"))["cases"]:
+        yield case["id"], case["policy"]
+    for path in sorted((root / "sample_policies").glob("*.json")):
+        yield path.name, json.loads(path.read_text(encoding="utf-8"))
+
+
+SEVERITY_RANK = {"Informational": 0, "Low": 1, "Medium": 2, "High": 3, "Critical": 4}
+
+
+def test_every_suggested_edit_clears_what_it_says_and_adds_nothing_worse():
+    checked = 0
+    for name, policy in _policies_to_check():
+        try:
+            result = analyze_policy(policy)
+        except ValueError:
+            continue
+        statements = result["parsed_policy"]["Statement"]
+        for s in suggest(statements, result["findings"]):
+            if s["kind"] != "edit":
+                continue
+            checked += 1
+            after = analyze_policy({"Statement": s["replacement_statements"]})
+            remaining = {f["rule_id"] for f in after["findings"]}
+            assert not (set(s["clears"]) & remaining), f"{name}: claims to clear {s['clears']} but {remaining} remain"
+            before_worst = max((SEVERITY_RANK[f["severity"]] for f in result["findings"] if f["statement_index"] == s["statement_index"]), default=0)
+            after_worst = max((SEVERITY_RANK[f["severity"]] for f in after["findings"]), default=0)
+            assert after_worst <= before_worst, f"{name}: the suggestion raises the worst severity"
+    assert checked >= 15  # enough real suggestions are exercised for this to mean something
